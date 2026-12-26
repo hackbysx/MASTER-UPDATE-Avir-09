@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d18">
+<title>MASTER UPDATE 04 • Personal Data & System Lab</title>
+<style>
+:root{
+  --bg:#080c16;--panel:rgba(18,26,45,.82);--panel2:rgba(13,20,36,.92);
+  --line:rgba(126,158,255,.18);--text:#edf3ff;--muted:#8d9bb7;
+  --cyan:#53e4ff;--violet:#a88bff;--green:#55e6a5;--amber:#ffca70;
+  --red:#ff718b;--shadow:0 18px 55px rgba(0,0,0,.35);--radius:18px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 15% 0%,#182448 0,transparent 34%),radial-gradient(circle at 95% 15%,#25153e 0,transparent 30%),var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1440px;margin:auto;padding:22px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,var(--cyan),var(--violet));display:grid;place-items:center;color:#07101e;font-weight:950;font-size:20px;box-shadow:0 0 30px #53e4ff35}
+.brand h1{font-size:17px;letter-spacing:.12em;margin:0}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:11px;letter-spacing:.14em}
+.top-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.pill,.btn,.nav button,.tab{border:1px solid var(--line);background:#111a2d;color:var(--text);border-radius:12px;padding:9px 13px}
+.pill{font-size:11px;color:var(--muted)}
+.pill strong{color:var(--green)}
+.btn{transition:.2s}
+.btn:hover,.nav button:hover,.tab:hover{border-color:#53e4ff88;transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(110deg,#2cbed6,#8270ee);color:#07101e;border:0;font-weight:800}
+.btn.danger{color:#ff9caf;border-color:#ff718b55}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px}
+.sidebar,.panel,.stat{background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(16px);border-radius:var(--radius)}
+.sidebar{padding:14px;height:max-content;position:sticky;top:14px}
+.side-label{font-size:10px;color:#71809d;letter-spacing:.18em;margin:8px 10px 12px}
+.nav{display:grid;gap:7px}
+.nav button{text-align:left;background:transparent;border-color:transparent;color:#aab8d2;padding:11px 12px}
+.nav button.active{background:linear-gradient(90deg,#53e4ff1c,#a88bff1a);border-color:#53e4ff3b;color:white}
+.nav small{display:block;color:#71809d;font-size:10px;margin-top:1px}
+.side-foot{margin:18px 8px 5px;padding-top:13px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
+main{min-width:0}
+.page{display:none}.page.active{display:block}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin:2px 0 17px}
+.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.2em;font-weight:800}
+h2{margin:4px 0;font-size:24px;letter-spacing:-.03em}
+.sub{color:var(--muted);margin:0;font-size:12px}
+.grid{display:grid;gap:14px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}
+.stat{padding:16px}
+.stat .label{font-size:11px;color:var(--muted)}
+.stat .value{font-size:25px;font-weight:800;margin:7px 0 2px;letter-spacing:-.04em}
+.stat .hint{font-size:10px;color:var(--muted)}
+.cyan{color:var(--cyan)}.green{color:var(--green)}.amber{color:var(--amber)}.red{color:var(--red)}.violet{color:var(--violet)}
+.two{grid-template-columns:1.25fr .75fr}
+.panel{padding:17px;margin-bottom:14px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}
+.panel h3{font-size:13px;margin:0;letter-spacing:.04em}
+.panel-note{font-size:10px;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 9px;background:#55e6a515;border:1px solid #55e6a544;color:var(--green);font-size:10px}
+.badge.warn{background:#ffca7015;border-color:#ffca7044;color:var(--amber)}
+.badge.error{background:#ff718b15;border-color:#ff718b55;color:var(--red)}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor}
+.metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mini{background:#0b1324;border:1px solid var(--line);border-radius:13px;padding:12px}
+.mini span{display:block;color:var(--muted);font-size:10px}
+.mini strong{font-size:18px;display:block;margin-top:5px}
+.bar{height:7px;background:#26314b;border-radius:99px;overflow:hidden;margin-top:9px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));border-radius:99px;transition:width .3s}
+.notice{padding:12px 14px;border-radius:13px;border:1px solid #53e4ff35;background:#53e4ff0b;color:#b9d8e6;font-size:11px;margin-bottom:14px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input[type=text],input[type=number]{background:#0a1222;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 10px;outline:none}
+select:focus,input:focus{border-color:var(--cyan)}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:13px}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #9fb7ff12;font-size:11px;white-space:nowrap}
+th{color:#8fa2c4;background:#0c1527;font-size:10px;letter-spacing:.1em}
+td{color:#dce6fa}tr:last-child td{border-bottom:0}
+.empty{text-align:center;color:var(--muted);padding:28px}
+.form-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.form-row:last-child{border:0}
+.form-row strong{font-size:12px;display:block}.form-row small{color:var(--muted);font-size:10px}
+.switch{appearance:none;width:38px;height:22px;border-radius:99px;background:#303d59;position:relative;cursor:pointer;transition:.2s}
+.switch:checked{background:#31b9cb}
+.switch:before{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:white;top:3px;left:3px;transition:.2s}
+.switch:checked:before{left:19px}
+.log-list{display:grid;gap:8px;max-height:300px;overflow:auto}
+.log{display:flex;gap:10px;align-items:flex-start;background:#0b1324;border:1px solid var(--line);border-radius:12px;padding:10px}
+.log .log-icon{font-size:15px}.log strong{font-size:11px}.log p{margin:2px 0 0;color:var(--muted);font-size:10px}
+.toastbox{position:fixed;right:18px;bottom:18px;z-index:10;display:grid;gap:8px;max-width:min(360px,calc(100vw - 36px))}
+.toast{background:#111d32;border:1px solid #53e4ff55;border-left:3px solid var(--cyan);padding:12px 14px;border-radius:12px;box-shadow:var(--shadow);font-size:12px;animation:up .2s ease}
+.toast.bad{border-left-color:var(--red);border-color:#ff718b55}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.footer{text-align:center;color:#64728e;font-size:10px;padding:18px}
+.file-input{display:none}
+code{color:var(--cyan)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:static}.nav{grid-template-columns:repeat(3,1fr)}.nav button{font-size:11px}.side-foot{display:none}}
+@media(max-width:650px){.app{padding:13px}.topbar{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.page-head{flex-direction:column}.nav{grid-template-columns:repeat(2,1fr)}.metric-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">M4</div>
+      <div><h1>MASTER UPDATE 04</h1><p>PERSONAL DATA & SYSTEM LAB</p></div>
+    </div>
+    <div class="top-actions">
+      <span class="pill">MODE: <strong>LOCAL / DEMO</strong></span>
+      <span class="pill" id="clock">--:--:--</span>
+      <button class="btn" id="quickTest">⚡ Test Alert</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav">
+        <button class="active" data-page="overview">◈ Overview<small>System at a glance</small></button>
+        <button data-page="datalab">▦ Data Lab<small>Import & inspect records</small></button>
+        <button data-page="monitor">⌁ System Monitor<small>Health & alerts</small></button>
+        <button data-page="history">▤ History & Reports<small>Saved activity</small></button>
+        <button data-page="settings">⚙ Settings<small>Personal controls</small></button>
+      </nav>
+      <div class="side-foot">PRIVATE PROJECT<br><span class="green">● Local data stays in this browser</span></div>
+    </aside>
+
+    <main>
+      <section class="page active" id="page-overview">
+        <div class="page-head">
+          <div><div class="eyebrow">CONTROL CENTER / 01</div><h2>System Overview</h2><p class="sub">A personal workspace for data quality, diagnostics and system health.</p></div>
+          <span class="badge warn" id="modeBadge"><i class="dot"></i> DEMO DATA</span>
+        </div>
+        <div class="notice">This build is a safe data-analysis and monitoring workspace. It does not generate game predictions, betting signals, confidence scores or staking advice. Demo readings are labelled and are not live server measurements.</div>
+        <div class="grid stats">
+          <div class="stat"><div class="label">RECORDS LOADED</div><div class="value cyan" id="recordCount">0</div><div class="hint">Imported data rows</div></div>
+          <div class="stat"><div class="label">DATA WARNINGS</div><div class="value amber" id="warningCount">0</div><div class="hint">Validation issues</div></div>
+          <div class="stat"><div class="label">SYSTEM ALERTS</div><div class="value red" id="alertCount">0</div><div class="hint">Current session alerts</div></div>
+          <div class="stat"><div class="label">LAST CHECK</div><div class="value green" id="lastCheck" style="font-size:18px">Not run</div><div class="hint">Local monitor status</div></div>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <div class="panel-head"><h3>CORE HEALTH</h3><span class="badge" id="healthBadge"><i class="dot"></i> READY</span></div>
+            <div class="metric-row">
+              <div class="mini"><span>Browser storage</span><strong class="green" id="storageState">Available</strong><div class="bar"><i style="width:100%"></i></div></div>
+              <div class="mini"><span>Data validation</span><strong id="validationState">Waiting</strong><div class="bar"><i id="validationBar"></i></div></div>
+              <div class="mini"><span>Monitor cycle</span><strong class="cyan" id="cycleState">60 sec</strong><div class="bar"><i style="width:60%"></i></div></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+              <button class="btn primary" id="runCheck">Run Diagnostics</button>
+              <button class="btn" id="loadDemo">Load Sample Records</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>RECENT ALERTS</h3><span class="panel-note">Latest first</span></div>
+            <div class="log-list" id="recentAlerts"><div class="empty">No alerts. System is quiet.</div></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>MODULE STATUS</h3><span class="panel-note">Planned modules vs current build</span></div>
+          <div class="table-wrap"><table><thead><tr><th>MODULE</th><th>ROLE</th><th>STATUS</th></tr></thead><tbody>
+            <tr><td>Data Quality & Validation</td><td>Check imported records</td><td><span class="badge">ACTIVE</span></td></tr>
+            <tr><td>Historical Descriptive Analysis</td><td>Summaries of imported records</td><td><span class="badge">ACTIVE</span></td></tr>
+            <tr><td>Smart Error & Alert Monitor</td><td>Detect local errors and warnings</td><td><span class="badge">ACTIVE</span></td></tr>
+            <tr><td>AI Assistant / RAG / Multi-Agent</td><td>Requires a secure backend connection</td><td><span class="badge warn">NOT CONNECTED</span></td></tr>
+            <tr><td>External server health checks</td><td>Requires your own authorised health endpoint</td><td><span class="badge warn">NOT CONNECTED</span></td></tr>
+          </tbody></table></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-datalab">
+        <div class="page-head"><div><div class="eyebrow">INSPECTION / 02</div><h2>Data Lab</h2><p class="sub">Import a general CSV or JSON log and inspect its quality. No prediction is generated.</p></div></div>
+        <div class="notice">Supported fields: <code>timestamp</code>, <code>source</code>, <code>status</code>, <code>message</code>, <code>latencyMs</code>. Example status values: ok, warning, error, offline.</div>
+        <div class="panel">
+          <div class="panel-head"><h3>IMPORT DATA</h3><span class="panel-note">CSV / JSON</span></div>
+          <div class="controls">
+            <label class="btn primary" for="filePicker">＋ Choose File</label>
+            <input class="file-input" id="filePicker" type="file" accept=".csv,.json,application/json,text/csv">
+            <button class="btn" id="exportData">Export Current CSV</button>
+            <button class="btn danger" id="clearData">Clear Imported Data</button>
+          </div>
+          <p class="panel-note" id="fileStatus" style="margin-top:10px">No file selected. You can load sample records to test the dashboard.</p>
+        </div>
+        <div class="grid stats">
+          <div class="stat"><div class="label">OK RECORDS</div><div class="value green" id="okCount">0</div></div>
+          <div class="stat"><div class="label">WARNING RECORDS</div><div class="value amber" id="warnRows">0</div></div>
+          <div class="stat"><div class="label">ERROR RECORDS</div><div class="value red" id="errorRows">0</div></div>
+          <div class="stat"><div class="label">AVG. LATENCY</div><div class="value cyan" id="avgLatency">—</div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>RECORD PREVIEW</h3><span class="panel-note" id="previewCount">0 rows</span></div>
+          <div class="table-wrap"><table><thead><tr><th>TIMESTAMP</th><th>SOURCE</th><th>STATUS</th><th>MESSAGE</th><th>LATENCY</th></tr></thead><tbody id="dataRows"><tr><td colspan="5" class="empty">No records loaded.</td></tr></tbody></table></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>DESCRIPTIVE SUMMARY</h3><span class="panel-note">Counts only — no future outcome estimate</span></div>
+          <div id="summaryText" class="sub">Import records to view a factual summary.</div>
+        </div>
+      </section>
+
+      <section class="page" id="page-monitor">
+        <div class="page-head"><div><div class="eyebrow">DIAGNOSTICS / 03</div><h2>Smart Error & Alert Monitor</h2><p class="sub">Checks local data and browser-side app health. External servers need an authorised health endpoint.</p></div><span class="badge" id="monitorState"><i class="dot"></i> MONITOR READY</span></div>
+        <div class="panel">
+          <div class="panel-head"><h3>MONITOR SCHEDULE</h3><span class="panel-note">Choose how often local checks repeat</span></div>
+          <div class="controls">
+            <label for="intervalSelect" class="panel-note">Check interval</label>
+            <select id="intervalSelect"><option value="60000">Every 1 minute (recommended)</option><option value="30000">Every 30 seconds</option></select>
+            <button class="btn primary" id="startMonitor">Start Monitor</button>
+            <button class="btn" id="stopMonitor">Pause Monitor</button>
+            <button class="btn" id="manualMonitor">Check Now</button>
+          </div>
+          <p class="panel-note" style="margin-top:12px">30 seconds = quicker local warnings but more frequent checks. 1 minute = lighter and is the recommended default for this dashboard.</p>
+        </div>
+        <div class="grid two">
+          <div class="panel"><div class="panel-head"><h3>CHECKS PERFORMED</h3></div><div class="log-list" id="checksList">
+            <div class="log"><span class="log-icon">✓</span><div><strong>Browser storage</strong><p>Checks whether local settings can be saved.</p></div></div>
+            <div class="log"><span class="log-icon">✓</span><div><strong>Imported data shape</strong><p>Checks required columns and invalid values.</p></div></div>
+            <div class="log"><span class="log-icon">✓</span><div><strong>Stale local session</strong><p>Checks the last successful local diagnostic time.</p></div></div>
+          </div></div>
+          <div class="panel"><div class="panel-head"><h3>ALERT RULES</h3></div>
+            <div class="form-row"><div><strong>Flag error / offline records</strong><small>Raise a warning for imported error states.</small></div><input class="switch" type="checkbox" id="ruleErrors" checked></div>
+            <div class="form-row"><div><strong>Flag high latency</strong><small>Default threshold: 3000 ms.</small></div><input class="switch" type="checkbox" id="ruleLatency" checked></div>
+            <div class="form-row"><div><strong>Sound notification</strong><small>Browser sound after a user enables it.</small></div><input class="switch" type="checkbox" id="soundToggle"></div>
+            <div class="form-row"><div><strong>Desktop notification</strong><small>Requires browser permission.</small></div><button class="btn" id="enableNotify">Enable</button></div>
+          </div>
+        </div>
+        <div class="panel"><div class="panel-head"><h3>DIAGNOSTIC OUTPUT</h3><button class="btn" id="clearAlerts">Clear Alerts</button></div><div class="log-list" id="allAlerts"><div class="empty">No diagnostic events yet.</div></div></div>
+      </section>
+
+      <section class="page" id="page-history">
+        <div class="page-head"><div><div class="eyebrow">ACTIVITY / 04</div><h2>History & Reports</h2><p class="sub">Local event log for diagnostics and data imports.</p></div><button class="btn" id="exportLogs">Export Logs</button></div>
+        <div class="panel"><div class="panel-head"><h3>ACTIVITY LOG</h3><button class="btn danger" id="clearLogs">Clear History</button></div><div class="log-list" id="historyList"><div class="empty">No activity saved yet.</div></div></div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="page-head"><div><div class="eyebrow">PREFERENCES / 05</div><h2>Personal Settings</h2><p class="sub">Only the settings useful for a private single-user project.</p></div></div>
+        <div class="panel">
+          <div class="form-row"><div><strong>Monitor interval</strong><small>Default interval for local diagnostics.</small></div><select id="settingsInterval"><option value="60000">1 minute</option><option value="30000">30 seconds</option></select></div>
+          <div class="form-row"><div><strong>High latency threshold</strong><small>Raise a warning above this value.</small></div><input id="latencyLimit" type="number" min="100" max="60000" value="3000" style="width:120px"></div>
+          <div class="form-row"><div><strong>Sound alerts</strong><small>Play a short tone when an alert is raised.</small></div><input class="switch" type="checkbox" id="settingsSound"></div>
+          <div class="form-row"><div><strong>Keep local history</strong><small>Store settings and logs in this browser only.</small></div><input class="switch" type="checkbox" id="keepHistory" checked></div>
+          <div style="padding-top:15px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="saveSettings">Save Settings</button><button class="btn" id="resetSettings">Reset Defaults</button></div>
+        </div>
+        <div class="panel"><div class="panel-head"><h3>PROJECT INFORMATION</h3><span class="badge">PRIVATE BUILD</span></div>
+          <div class="form-row"><div><strong>Build</strong><small>MASTER UPDATE 04 — first safe dashboard prototype</small></div><span class="cyan">v0.1</span></div>
+          <div class="form-row"><div><strong>Storage</strong><small>Browser localStorage; not encrypted or synced.</small></div><span class="green">LOCAL</span></div>
+          <div class="form-row"><div><strong>AI connection</strong><small>Not connected. A secure backend is required before adding an AI API.</small></div><span class="amber">PENDING</span></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="footer">MASTER UPDATE 04 • PERSONAL PROJECT • LOCAL DEMO BUILD</div>
+</div>
+<div class="toastbox" id="toastbox" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const STORE = "master_update_04_v01";
+  let records = [], alerts = [], activity = [], monitorTimer = null, monitorRunning = false;
+  let settings = {interval:60000, latencyLimit:3000, sound:false, keepHistory:true, ruleErrors:true, ruleLatency:true};
+  const now = () => new Date().toLocaleString();
+  const safe = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  function persist(){
+    if(!settings.keepHistory) return;
+    try{localStorage.setItem(STORE, JSON.stringify({settings,records:records.slice(-500),alerts:alerts.slice(-100),activity:activity.slice(-200)}));}
+    catch(e){toast("Local storage is unavailable or full.",true);}
+  }
+  function restore(){
+    try{
+      const saved=JSON.parse(localStorage.getItem(STORE)||"{}");
+      if(saved.settings) settings={...settings,...saved.settings};
+      records=Array.isArray(saved.records)?saved.records:[];
+      alerts=Array.isArray(saved.alerts)?saved.alerts:[];
+      activity=Array.isArray(saved.activity)?saved.activity:[];
+    }catch(e){console.warn("Could not restore local data",e);}
+    syncSettingsUI(); renderAll();
+  }
+  function toast(message,bad=false){
+    const el=document.createElement("div");el.className="toast"+(bad?" bad":"");el.textContent=message;
+    $("toastbox").appendChild(el);setTimeout(()=>el.remove(),4200);
+  }
+  function addActivity(title,detail,icon="•"){
+    activity.unshift({time:now(),title,detail,icon});activity=activity.slice(0,200);renderHistory();persist();
+  }
+  function alertUser(title,detail,bad=true){
+    const item={time:now(),title,detail,bad};alerts.unshift(item);alerts=alerts.slice(0,100);
+    renderAlerts();toast(title+": "+detail,bad);
+    if(settings.sound) playTone();
+    if("Notification" in window && Notification.permission==="granted"){
+      try{new Notification("MASTER UPDATE 04 — "+title,{body:detail});}catch(e){}
+    }
+    addActivity(title,detail,bad?"⚠":"ℹ");persist();
+  }
+  function playTone(){
+    try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=760;g.gain.value=.045;o.start();o.stop(c.currentTime+.16);o.onended=()=>c.close();}catch(e){}
+  }
+  function renderAlerts(){
+    const html=alerts.slice(0,8).map(a=>`<div class="log"><span class="log-icon">${a.bad?"🔴":"🔵"}</span><div><strong>${safe(a.title)}</strong><p>${safe(a.time)} — ${safe(a.detail)}</p></div></div>`).join("");
+    $("recentAlerts").innerHTML=html||'<div class="empty">No alerts. System is quiet.</div>';
+    $("allAlerts").innerHTML=alerts.map(a=>`<div class="log"><span class="log-icon">${a.bad?"⚠️":"ℹ️"}</span><div><strong>${safe(a.title)}</strong><p>${safe(a.time)} — ${safe(a.detail)}</p></div></div>`).join("")||'<div class="empty">No diagnostic events yet.</div>';
+    $("alertCount").textContent=alerts.filter(a=>a.bad).length;
+  }
+  function renderHistory(){
+    $("historyList").innerHTML=activity.map(a=>`<div class="log"><span class="log-icon">${safe(a.icon)}</span><div><strong>${safe(a.title)}</strong><p>${safe(a.time)} — ${safe(a.detail)}</p></div></div>`).join("")||'<div class="empty">No activity saved yet.</div>';
+  }
+  function statusClass(s){s=String(s||"").toLowerCase();return ["error","offline","failed"].includes(s)?"red":["warning","warn"].includes(s)?"amber":"green";}
+  function renderData(){
+    const counts={ok:0,warning:0,error:0,other:0},lat=[];
+    records.forEach(r=>{const s=String(r.status||"").toLowerCase();if(["ok","success","online"].includes(s))counts.ok++;else if(["warning","warn"].includes(s))counts.warning++;else if(["error","offline","failed"].includes(s))counts.error++;else counts.other++;const n=Number(r.latencyMs);if(Number.isFinite(n)&&n>=0)lat.push(n);});
+    $("recordCount").textContent=records.length;$("okCount").textContent=counts.ok;$("warnRows").textContent=counts.warning;$("errorRows").textContent=counts.error;$("warningCount").textContent=counts.warning+counts.error+counts.other;
+    $("avgLatency").textContent=lat.length?Math.round(lat.reduce((a,b)=>a+b,0)/lat.length)+" ms":"—";
+    $("previewCount").textContent=records.length+" rows";
+    $("dataRows").innerHTML=records.slice(0,100).map(r=>`<tr><td>${safe(r.timestamp)}</td><td>${safe(r.source)}</td><td><span class="${statusClass(r.status)}">${safe(r.status)}</span></td><td>${safe(r.message)}</td><td>${Number.isFinite(Number(r.latencyMs))?safe(r.latencyMs)+" ms":"—"}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">No records loaded.</td></tr>';
+    $("summaryText").textContent=records.length?`${records.length} records inspected: ${counts.ok} OK, ${counts.warning} warning, ${counts.error} error/offline, ${counts.other} other. ${lat.length?"Average recorded latency: "+Math.round(lat.reduce((a,b)=>a+b,0)/lat.length)+" ms.":"No valid latency values were supplied."}`:"Import records to view a factual summary.";
+    $("validationState").textContent=records.length?(counts.error+counts.warning+counts.other?"Review needed":"Passed"):"Waiting";
+    $("validationBar").style.width=records.length?Math.round(counts.ok/records.length*100)+"%":"0%";
+    persist();
+  }
+  function renderAll(){renderData();renderAlerts();renderHistory();}
+  function normalize(row){
+    const get=(...keys)=>{for(const k of keys)if(row[k]!==undefined)return row[k];return "";};
+    return {timestamp:String(get("timestamp","time","date")||now()),source:String(get("source","service","name")||"unknown"),status:String(get("status","state")||"unknown").toLowerCase(),message:String(get("message","detail","description")||""),latencyMs:get("latencyMs","latency_ms","latency")};
+  }
+  function parseCSV(text){
+    const lines=text.trim().split(/\r?\n/);if(lines.length<2)throw new Error("CSV needs a header and at least one data row.");
+    const headers=lines.shift().split(",").map(x=>x.trim().replace(/^"|"$/g,""));
+    return lines.map(line=>{const vals=line.match(/("([^"]|"")*"|[^,]*)(,|$)/g)||[];const cells=vals.map(v=>v.replace(/,$/,"").replace(/^"|"$/g,"").replace(/""/g,'"'));const obj={};headers.forEach((h,i)=>obj[h]=cells[i]??"");return normalize(obj);});
+  }
+  $("filePicker").addEventListener("change",async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{const txt=await f.text();let parsed=f.name.toLowerCase().endsWith(".json")?JSON.parse(txt):parseCSV(txt);
+      if(!Array.isArray(parsed))throw new Error("JSON root must be an array of records.");
+      records=parsed.map(normalize);$("fileStatus").textContent=`Loaded ${records.length} rows from ${f.name}.`;renderData();addActivity("Data imported",`${records.length} rows from ${f.name}`,"▦");runDiagnostics(false);
+      toast("Data import complete.");
+    }catch(err){alertUser("Import failed",err.message,true);$("fileStatus").textContent="Import failed: "+err.message;}
+    e.target.value="";
+  });
+  function loadSample(){
+    const base=Date.now();
+    records=[
+      {timestamp:new Date(base-240000).toISOString(),source:"local-storage",status:"ok",message:"Settings saved",latencyMs:12},
+      {timestamp:new Date(base-180000).toISOString(),source:"data-parser",status:"ok",message:"CSV rows parsed",latencyMs:84},
+      {timestamp:new Date(base-120000).toISOString(),source:"sync-check",status:"warning",message:"Sample warning: delayed response",latencyMs:1450},
+      {timestamp:new Date(base-60000).toISOString(),source:"api-client-demo",status:"error",message:"Sample error: demo endpoint unavailable",latencyMs:3200},
+      {timestamp:new Date(base).toISOString(),source:"report-builder",status:"ok",message:"Summary generated",latencyMs:31}
+    ];
+    $("fileStatus").textContent="Sample records loaded (synthetic demo data; not live).";renderData();addActivity("Sample data loaded","5 synthetic diagnostic records","▦");runDiagnostics(false);toast("Sample records loaded.");
+  }
+  function runDiagnostics(createAlerts=true){
+    const time=now();$("lastCheck").textContent=new Date().toLocaleTimeString();$("monitorState").innerHTML='<i class="dot"></i> CHECK COMPLETE';
+    let issues=0;
+    let storageOK=true;try{localStorage.setItem("__m4test","1");localStorage.removeItem("__m4test");}catch(e){storageOK=false;}
+    $("storageState").textContent=storageOK?"Available":"Blocked";$("storageState").className=storageOK?"green":"red";
+    if(!storageOK){issues++;if(createAlerts)alertUser("Storage unavailable","Browser storage could not be accessed.",true);}
+    const bad=records.filter(r=>["error","offline","failed"].includes(String(r.status).toLowerCase()));
+    const slow=records.filter(r=>Number(r.latencyMs)>Number(settings.latencyLimit));
+    if(settings.ruleErrors&&bad.length){issues++;if(createAlerts)alertUser("Data errors found",`${bad.length} imported record(s) have error/offline status.`,true);}
+    if(settings.ruleLatency&&slow.length){issues++;if(createAlerts)alertUser("High latency found",`${slow.length} imported record(s) exceed ${settings.latencyLimit} ms.`,true);}
+    if(!records.length)$("healthBadge").innerHTML='<i class="dot"></i> READY — NO DATA';
+    else if(issues)$("healthBadge").innerHTML='<i class="dot"></i> REVIEW REQUIRED';
+    else $("healthBadge").innerHTML='<i class="dot"></i> HEALTHY';
+    $("healthBadge").className="badge"+(issues?" warn":"");
+    $("checksList").innerHTML=[
+      `<div class="log"><span class="log-icon">${storageOK?"✅":"❌"}</span><div><strong>Browser storage</strong><p>${storageOK?"Accessible":"Not accessible"} — ${safe(time)}</p></div></div>`,
+      `<div class="log"><span class="log-icon">${records.length?"📊":"ℹ️"}</span><div><strong>Imported data</strong><p>${records.length} rows checked; ${bad.length} error/offline and ${slow.length} high-latency rows.</p></div></div>`,
+      `<div class="log"><span class="log-icon">🧭</span><div><strong>Monitor scheduler</strong><p>${monitorRunning?"Running":"Paused"} — ${settings.interval/1000} second interval.</p></div></div>`
+    ].join("");
+    if(createAlerts||!activity.length)addActivity("Diagnostics completed",issues?`${issues} check category needs review`:"Local checks passed","✓");
+    persist();return issues;
+  }
+  function startMonitor(){
+    stopMonitor();monitorRunning=true;runDiagnostics(false);monitorTimer=setInterval(()=>runDiagnostics(true),settings.interval);
+    $("monitorState").innerHTML='<i class="dot"></i> MONITOR RUNNING';$("cycleState").textContent=settings.interval/1000+" sec";toast("Local monitor started.");
+  }
+  function stopMonitor(){if(monitorTimer)clearInterval(monitorTimer);monitorTimer=null;monitorRunning=false;$("monitorState").innerHTML='<i class="dot"></i> MONITOR PAUSED';}
+  function syncSettingsUI(){
+    $("intervalSelect").value=String(settings.interval);$("settingsInterval").value=String(settings.interval);$("latencyLimit").value=settings.latencyLimit;
+    $("soundToggle").checked=settings.sound;$("settingsSound").checked=settings.sound;$("keepHistory").checked=settings.keepHistory;
+    $("ruleErrors").checked=settings.ruleErrors;$("ruleLatency").checked=settings.ruleLatency;$("cycleState").textContent=settings.interval/1000+" sec";
+  }
+  function saveSettings(){
+    settings.interval=Number($("settingsInterval").value);settings.latencyLimit=Math.max(100,Math.min(60000,Number($("latencyLimit").value)||3000));
+    settings.sound=$("settingsSound").checked;settings.keepHistory=$("keepHistory").checked;
+    settings.ruleErrors=$("ruleErrors").checked;settings.ruleLatency=$("ruleLatency").checked;
+    syncSettingsUI();persist();if(monitorRunning)startMonitor();toast("Settings saved.");
+  }
+  function csvEscape(v){return '"'+String(v??"").replace(/"/g,'""')+'"';}
+  function download(name,content,type="text/csv"){
+    const blob=new Blob([content],{type});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }
+  function exportRecords(){
+    const head=["timestamp","source","status","message","latencyMs"];
+    const lines=[head.join(","),...records.map(r=>head.map(k=>csvEscape(r[k])).join(","))];download("master04-data.csv",lines.join("\n"));
+  }
+  function exportActivity(){
+    const head=["time","title","detail","icon"];
+    download("master04-activity.csv",[head.join(","),...activity.map(r=>head.map(k=>csvEscape(r[k])).join(","))].join("\n"));
+  }
+  document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>{
+    document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x===b));
+    document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+b.dataset.page));
+  }));
+  $("quickTest").onclick=()=>alertUser("Test alert","The alert pipeline is working. This is a manual test.",false);
+  $("runCheck").onclick=()=>{runDiagnostics(true);toast("Diagnostics completed.");};
+  $("manualMonitor").onclick=()=>runDiagnostics(true);
+  $("startMonitor").onclick=()=>{settings.interval=Number($("intervalSelect").value);syncSettingsUI();persist();startMonitor();};
+  $("stopMonitor").onclick=stopMonitor;
+  $("loadDemo").onclick=loadSample;
+  $("clearData").onclick=()=>{records=[];renderData();$("fileStatus").textContent="Imported data cleared.";addActivity("Data cleared","Imported records removed","⌫");};
+  $("exportData").onclick=exportRecords;$("exportLogs").onclick=exportActivity;
+  $("clearLogs").onclick=()=>{activity=[];renderHistory();persist();toast("Activity history cleared.");};
+  $("clearAlerts").onclick=()=>{alerts=[];renderAlerts();persist();toast("Alerts cleared.");};
+  $("saveSettings").onclick=saveSettings;
+  $("resetSettings").onclick=()=>{settings={interval:60000,latencyLimit:3000,sound:false,keepHistory:true,ruleErrors:true,ruleLatency:true};syncSettingsUI();saveSettings();};
+  $("intervalSelect").onchange=()=>{$("cycleState").textContent=Number($("intervalSelect").value)/1000+" sec";};
+  $("settingsSound").onchange=()=>{$("soundToggle").checked=$("settingsSound").checked;};
+  $("soundToggle").onchange=()=>{$("settingsSound").checked=$("soundToggle").checked;settings.sound=$("soundToggle").checked;persist();};
+  $("ruleErrors").onchange=()=>{settings.ruleErrors=$("ruleErrors").checked;persist();};
+  $("ruleLatency").onchange=()=>{settings.ruleLatency=$("ruleLatency").checked;persist();};
+  $("enableNotify").onclick=async()=>{if(!("Notification"in window)){toast("This browser does not support desktop notifications.",true);return;}const p=await Notification.requestPermission();toast(p==="granted"?"Desktop notifications enabled.":"Notification permission not granted.",p!=="granted");};
+  $("clock").textContent=new Date().toLocaleTimeString();
+  setInterval(()=>$("clock").textContent=new Date().toLocaleTimeString(),1000);
+  restore();
+})();
+</script>
+</body>
+</html>
